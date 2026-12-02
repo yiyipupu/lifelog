@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1C1C1E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="生活志">
+<title>生活志 · LifeLog</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;rect width='100' height='100' rx='22' fill='%23007AFF'/&gt;&lt;text x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='Arial'&gt;日&lt;/text&gt;&lt;/svg&gt;">
+<script>
+// 内联 manifest（无需外部文件）
+(function(){
+  const manifest={
+    name:'生活志 LifeLog',
+    short_name:'生活志',
+    description:'每日打卡、固定习惯、计划、日历、心情日记',
+    display:'standalone',
+    orientation:'portrait',
+    background_color:'#000000',
+    theme_color:'#1C1C1E',
+    lang:'zh-CN',
+    start_url:location.href,
+    icons:[{
+      src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23007AFF'/%3E%3Ctext x='96' y='135' font-size='110' text-anchor='middle' fill='white' font-family='Arial'%3E日%3C/text%3E%3C/svg%3E",
+      sizes:'192x192',type:'image/svg+xml',purpose:'any maskable'
+    }]
+  };
+  const link=document.createElement('link');
+  link.rel='manifest';
+  link.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
+  document.head.appendChild(link);
+})();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{color-scheme:dark;--bg:#000;--bg2:#1C1C1E;--bg3:#2C2C2E;--fg:#FFF;--fg2:#EBEBF5;--fg3:#8E8E93;--sep:#38383A;--green:#34C759;--blue:#007AFF;--red:#FF3B30;--orange:#FF9500;}
+:root.light{color-scheme:light;--bg:#F2F2F7;--bg2:#FFF;--bg3:#F2F2F7;--fg:#000;--fg2:#3C3C43;--fg3:#8E8E93;--sep:#C6C6C8;}
+*{-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;box-sizing:border-box;}
+body{background:var(--bg);color:var(--fg);margin:0;min-height:100vh;-webkit-font-smoothing:antialiased;}
+input,textarea,select{background:var(--bg3);border:1px solid var(--sep);color:var(--fg);border-radius:10px;padding:10px 12px;width:100%;font-size:15px;font-family:inherit;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);}
+textarea{resize:none;min-height:50px;line-height:1.5;}
+.btn{padding:10px 18px;border-radius:12px;font-weight:500;cursor:pointer;border:none;font-size:15px;transition:opacity .15s;background:var(--blue);color:#fff;}
+.btn:active{opacity:.7;}
+.btn.sec{background:var(--bg3);color:var(--fg);}
+.btn.dan{background:var(--red);}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px;}
+.btn.gh{background:transparent;color:var(--blue);padding:4px 8px;}
+.card{background:var(--bg2);border-radius:16px;padding:16px;margin-bottom:12px;}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:500;background:var(--bg3);color:var(--fg3);}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--sep);backdrop-filter:blur(20px);padding-bottom:env(safe-area-inset-bottom);z-index:40;}
+.tab-btn{flex:1;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--fg3);background:none;border:none;cursor:pointer;}
+.tab-btn.active{color:var(--blue);}
+.tab-btn .ico{font-size:22px;}
+
+/* 类别分组 */
+.cat-group{margin-bottom:20px;}
+.cat-header{display:flex;align-items:center;gap:8px;padding:8px 4px;margin-bottom:8px;position:sticky;top:0;background:var(--bg);z-index:5;}
+.cat-header .dot{width:10px;height:10px;border-radius:50%;}
+.cat-header .name{font-size:16px;font-weight:600;flex:1;}
+.cat-header .add-btn{background:var(--bg3);border:none;color:var(--blue);padding:4px 10px;border-radius:8px;font-size:13px;cursor:pointer;}
+
+/* 任务行 */
+.task-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg2);border-radius:12px;margin-bottom:6px;cursor:pointer;transition:all .15s;}
+.task-row:active{transform:scale(.98);}
+.task-row .check{width:24px;height:24px;border-radius:50%;border:2px solid var(--sep);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.task-row.done .check{background:var(--green);border-color:var(--green);color:#fff;}
+.task-row .body{flex:1;min-width:0;}
+.task-row .title{font-size:15px;font-weight:500;}
+.task-row.done .title{text-decoration:line-through;opacity:.5;}
+.task-row .meta{font-size:12px;color:var(--fg3);margin-top:2px;display:flex;gap:8px;align-items:center;}
+.task-row .del{background:none;border:none;color:var(--fg3);font-size:18px;padding:4px 8px;cursor:pointer;}
+.task-row .del:active{color:var(--red);}
+.tag-fixed{font-size:10px;padding:2px 6px;background:rgba(0,122,255,0.2);color:var(--blue);border-radius:4px;font-weight:600;}
+
+.mood-btn{font-size:30px;padding:6px 10px;border-radius:12px;background:transparent;border:2px solid transparent;cursor:pointer;transition:all .15s;}
+.mood-btn.active{border-color:var(--blue);background:rgba(0,122,255,0.1);}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:50;display:flex;align-items:flex-end;justify-content:center;}
+.modal-content{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom));animation:slideUp .25s ease-out;}
+@media(min-width:640px){.modal-bg{align-items:center;padding:20px;}.modal-content{border-radius:20px;max-width:480px;}}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+.diary-entry{background:var(--bg2);border-radius:16px;padding:16px;margin-bottom:12px;}
+.diary-date{font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.diary-section{margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);}
+.diary-label{font-size:11px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.empty{text-align:center;padding:60px 20px;color:var(--fg3);}
+.empty .icon{font-size:48px;margin-bottom:12px;}
+.cat-pick{display:flex;flex-wrap:wrap;gap:10px;}
+.cat-pick button{padding:12px 18px;border-radius:14px;background:var(--bg3);color:var(--fg);border:2px solid transparent;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.cat-pick button.on{border-color:var(--blue);background:rgba(0,122,255,0.15);}
+
+/* 内联快速添加 */
+.quick-add{display:flex;gap:6px;padding:8px;background:var(--bg3);border-radius:10px;margin-top:6px;}
+.quick-add input{flex:1;background:transparent;border:none;padding:6px 8px;}
+.quick-add button{background:var(--blue);color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px;flex-shrink:0;}
+
+::-webkit-scrollbar{width:0;}
+.safe-top{padding-top:env(safe-area-inset-top);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast" style="position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// 数据
+// ══════════════════════════════════════════════════════════════
+const KEY='lifelog_v2';
+const PRESET_CATS=[
+  {name:'健康',icon:'💪',color:'#34C759'},
+  {name:'团支书',icon:'🚩',color:'#FF3B30'},
+  {name:'党员',icon:'⭐',color:'#FF9500'},
+  {name:'科研',icon:'🔬',color:'#007AFF'},
+  {name:'学生',icon:'📚',color:'#5856D6'},
+  {name:'兴趣',icon:'🎨',color:'#AF52DE'},
+  {name:'工作',icon:'💼',color:'#5AC8FA'},
+  {name:'家庭',icon:'🏠',color:'#FF2D55'},
+  {name:'朋友',icon:'👥',color:'#FFCC00'},
+];
+const MOODS=['😄','😊','🙂','😐','😔','😢','😡','🤒'];
+
+// ═══ 中国法定节假日（休）& 调休工作日（班）═══
+// 2025 国务院官方发布；2026 为预估（以官方发布为准）
+const HOLIDAYS={
+  // 2025
+  '2025-01-01':'元旦',
+  '2025-01-28':'春节','2025-01-29':'春节','2025-01-30':'春节','2025-01-31':'春节',
+  '2025-02-01':'春节','2025-02-02':'春节','2025-02-03':'春节','2025-02-04':'春节',
+  '2025-04-04':'清明','2025-04-05':'清明','2025-04-06':'清明',
+  '2025-05-01':'劳动节','2025-05-02':'劳动节','2025-05-03':'劳动节','2025-05-04':'劳动节','2025-05-05':'劳动节',
+  '2025-05-31':'端午','2025-06-01':'端午','2025-06-02':'端午',
+  '2025-10-01':'国庆','2025-10-02':'国庆','2025-10-03':'国庆','2025-10-04':'国庆',
+  '2025-10-05':'国庆','2025-10-06':'中秋','2025-10-07':'国庆','2025-10-08':'国庆',
+  // 2026（预估）
+  '2026-01-01':'元旦','2026-01-02':'元旦','2026-01-03':'元旦',
+  '2026-02-16':'春节','2026-02-17':'春节','2026-02-18':'春节','2026-02-19':'春节',
+  '2026-02-20':'春节','2026-02-21':'春节','2026-02-22':'春节',
+  '2026-04-04':'清明','2026-04-05':'清明','2026-04-06':'清明',
+  '2026-05-01':'劳动节','2026-05-02':'劳动节','2026-05-03':'劳动节','2026-05-04':'劳动节','2026-05-05':'劳动节',
+  '2026-06-19':'端午','2026-06-20':'端午','2026-06-21':'端午',
+  '2026-09-25':'中秋','2026-09-26':'中秋','2026-09-27':'中秋',
+  '2026-10-01':'国庆','2026-10-02':'国庆','2026-10-03':'国庆','2026-10-04':'国庆',
+  '2026-10-05':'国庆','2026-10-06':'国庆','2026-10-07':'国庆','2026-10-08':'国庆',
+};
+// 调休上班的周末
+const ADJUST_WORKDAYS={
+  '2025-01-26':true,'2025-02-08':true,'2025-04-27':true,'2025-09-28':true,'2025-10-11':true,
+  '2026-02-14':true,'2026-02-28':true,'2026-05-09':true,'2026-09-20':true,'2026-10-10':true,
+};
+function dayType(dateStr){
+  if(HOLIDAYS[dateStr])return 'holiday';
+  if(ADJUST_WORKDAYS[dateStr])return 'adjusted';
+  const d=new Date(dateStr+'T12:00:00');
+  const day=d.getDay();
+  return (day===0||day===6)?'weekend':'workday';
+}
+
+const DB={
+  state:{
+    onboarded:false,
+    categories:[],   // {id,name,icon,color}
+    fixedTasks:[],   // {id,catId,title,time?}  每天自动出现
+    dailyTasks:[],   // {id,catId,date,title,time?}  临时任务
+    periodTasks:[],  // {id,catId,period:'week'|'month'|'semester'|'year',periodKey,title,fixed:bool}
+    events:[],       // {id,date,title,time?,catId?}  未来事件
+    diaries:{},      // {date:{content,tags:[],weather,updatedAt}}  日记
+    logs:{},         // {date:{taskId:true}}  每日任务打勾
+    periodLogs:{},   // {periodKey:{taskId:true}}  长期任务打勾
+    moods:{},        // {date:{emoji,note}}
+  },
+  load(){
+    try{
+      const d=localStorage.getItem(KEY);
+      if(d){
+        this.state=JSON.parse(d);
+        this.state.periodTasks=this.state.periodTasks||[];
+        this.state.periodLogs=this.state.periodLogs||{};
+        this.state.events=this.state.events||[];
+        this.state.diaries=this.state.diaries||{};
+      }
+    }catch(e){}
+  },
+  save(){localStorage.setItem(KEY,JSON.stringify(this.state));},
+  uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36);},
+  today(){return new Date().toISOString().slice(0,10);},
+  tomorrow(){return new Date(Date.now()+86400000).toISOString().slice(0,10);},
+
+  addCat(c){this.state.categories.push({id:this.uid(),...c});this.save();},
+  delCat(id){
+    this.state.categories=this.state.categories.filter(c=>c.id!==id);
+    this.state.fixedTasks=this.state.fixedTasks.filter(t=>t.catId!==id);
+    this.state.dailyTasks=this.state.dailyTasks.filter(t=>t.catId!==id);
+    this.state.periodTasks=this.state.periodTasks.filter(t=>t.catId!==id);
+    this.save();
+  },
+
+  addFixedTask(t){this.state.fixedTasks.push({id:this.uid(),...t});this.save();},
+  delFixedTask(id){this.state.fixedTasks=this.state.fixedTasks.filter(t=>t.id!==id);this.save();},
+
+  addDailyTask(t){this.state.dailyTasks.push({id:this.uid(),...t});this.save();},
+  delDailyTask(id){
+    this.state.dailyTasks=this.state.dailyTasks.filter(t=>t.id!==id);
+    Object.values(this.state.logs).forEach(l=>delete l[id]);
+    this.save();
+  },
+
+  // ═══ 长期任务（周/月/学期/年）═══
+  addPeriodTask(t){this.state.periodTasks.push({id:this.uid(),...t});this.save();},
+  delPeriodTask(id){
+    this.state.periodTasks=this.state.periodTasks.filter(t=>t.id!==id);
+    Object.values(this.state.periodLogs).forEach(l=>delete l[id]);
+    this.save();
+  },
+
+  // 计算时间维度的 key
+  weekKey(date){
+    const d=new Date(date);
+    const day=d.getDay()||7;
+    d.setDate(d.getDate()+4-day);
+    const yearStart=new Date(d.getFullYear(),0,1);
+    const weekNo=Math.ceil((((d-yearStart)/86400000)+1)/7);
+    return `${d.getFullYear()}-W${String(weekNo).padStart(2,'0')}`;
+  },
+  monthKey(date){
+    const d=new Date(date);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  },
+  semesterKey(date){
+    const d=new Date(date);
+    const m=d.getMonth()+1;
+    const season=(m>=2&&m<=7)?'春':'秋';
+    const year=(m===1)?d.getFullYear()-1:d.getFullYear();
+    return `${year}-${season}`;
+  },
+  yearKey(date){
+    return String(new Date(date).getFullYear());
+  },
+  periodKey(period,date){
+    if(period==='week')return this.weekKey(date);
+    if(period==='month')return this.monthKey(date);
+    if(period==='semester')return this.semesterKey(date);
+    if(period==='year')return this.yearKey(date);
+  },
+
+  // 获取某时间维度的所有任务（固定 + 当前 periodKey 的临时）
+  periodTasksFor(period,periodKey){
+    return this.state.periodTasks.filter(t=>
+      t.period===period && (t.fixed || t.periodKey===periodKey)
+    );
+  },
+
+  isPeriodDone(periodKey,taskId){return this.state.periodLogs[periodKey]?.[taskId]===true;},
+  togglePeriod(periodKey,taskId){
+    this.state.periodLogs[periodKey]=this.state.periodLogs[periodKey]||{};
+    if(this.state.periodLogs[periodKey][taskId])delete this.state.periodLogs[periodKey][taskId];
+    else this.state.periodLogs[periodKey][taskId]=true;
+    this.save();
+  },
+
+  // ═══ 事件（未来安排）═══
+  addEvent(e){this.state.events.push({id:this.uid(),...e});this.save();},
+  delEvent(id){this.state.events=this.state.events.filter(e=>e.id!==id);this.save();},
+  eventsForDate(date){return this.state.events.filter(e=>e.date===date).sort((a,b)=>(a.time||'').localeCompare(b.time||''));},
+
+  // ═══ 日记 ═══
+  getDiary(date){return this.state.diaries[date]||{content:'',tags:[],weather:''};},
+  setDiary(date,data){
+    this.state.diaries[date]={...this.getDiary(date),...data,updatedAt:Date.now()};
+    this.save();
+  },
+
+  // 获取某日所有任务（固定 + 临时）
+  tasksForDate(date){
+    const fixed=this.state.fixedTasks.map(t=>({...t,_fixed:true}));
+    const daily=this.state.dailyTasks.filter(t=>t.date===date).map(t=>({...t,_fixed:false}));
+    return [...fixed,...daily];
+  },
+
+  // 按类别分组
+  tasksByCat(date){
+    const tasks=this.tasksForDate(date);
+    const groups={};
+    this.state.categories.forEach(c=>groups[c.id]=[]);
+    tasks.forEach(t=>{if(groups[t.catId])groups[t.catId].push(t);});
+    return groups;
+  },
+
+  isDone(date,taskId){return this.state.logs[date]?.[taskId]===true;},
+  toggle(date,taskId){
+    this.state.logs[date]=this.state.logs[date]||{};
+    if(this.state.logs[date][taskId])delete this.state.logs[date][taskId];
+    else this.state.logs[date][taskId]=true;
+    this.save();
+  },
+
+  setMood(date,emoji,note){
+    this.state.moods[date]={emoji,note:note!==undefined?note:(this.state.moods[date]?.note||'')};
+    this.save();
+  },
+
+  allDates(){
+    const s=new Set();
+    Object.keys(this.state.logs).forEach(d=>s.add(d));
+    Object.keys(this.state.moods).forEach(d=>s.add(d));
+    this.state.dailyTasks.forEach(t=>s.add(t.date));
+    // 也包括有固定任务被勾过的日期
+    return [...s].sort().reverse();
+  },
+
+  exportJSON(){return JSON.stringify(this.state,null,2);},
+};
+
+// ══════════════════════════════════════════════════════════════
+// UI
+// ══════════════════════════════════════════════════════════════
+const UI={
+  tab:'today',
+  selectedPresets:new Set(),
+  customCats:[],
+  planPeriod:'tomorrow',  // tomorrow | week | month | semester | year
+  planOffset:0,           // 时间偏移（0=当前，±n）
+  calView:'month',        // month | week
+  calMonthDate:new Date(), // 当前日历显示的月份
+  calWeekDate:new Date(),  // 当前周视图的某一日
+  diaryViewDate:null,      // 日记页当前编辑日期（默认今天）
+
+  render(){
+    const app=document.getElementById('app');
+    if(!DB.state.onboarded){app.innerHTML=this.onboardingHTML();return;}
+    app.innerHTML=`
+      <div class="safe-top" style="max-width:640px;margin:0 auto;padding:20px 16px 100px;">
+        ${this.headerHTML()}
+        ${this.tab==='today'?this.todayHTML():''}
+        ${this.tab==='plan'?this.planHTML():''}
+        ${this.tab==='calendar'?this.calendarHTML():''}
+        ${this.tab==='diary'?this.diaryHTML():''}
+        ${this.tab==='settings'?this.settingsHTML():''}
+      </div>
+      <nav class="tab-bar" style="max-width:640px;margin:0 auto;">
+        <div style="display:flex;">
+          ${this.tabBtn('today','✓','今日')}
+          ${this.tabBtn('plan','📝','计划')}
+          ${this.tabBtn('calendar','📅','日历')}
+          ${this.tabBtn('diary','📖','日记')}
+          ${this.tabBtn('settings','⚙️','设置')}
+        </div>
+      </nav>
+    `;
+  },
+
+  tabBtn(id,icon,label){
+    return `<button class="tab-btn ${this.tab===id?'active':''}" onclick="UI.tab='${id}';UI.render();">
+      <span class="ico">${icon}</span><span>${label}</span></button>`;
+  },
+
+  headerHTML(){
+    const d=new Date();
+    const dateStr=`${d.getMonth()+1}月${d.getDate()}日 周${'日一二三四五六'[d.getDay()]}`;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <div style="font-size:28px;font-weight:700;">生活志</div>
+        <div style="font-size:13px;color:var(--fg3);margin-top:2px;">${dateStr}</div>
+      </div>
+      <button onclick="UI.toggleTheme()" style="background:var(--bg3);border:none;color:var(--fg);padding:8px 12px;border-radius:10px;cursor:pointer;">🌓</button>
+    </div>`;
+  },
+
+  // ── 首次启动 ──
+  onboardingHTML(){
+    return `<div class="safe-top" style="max-width:480px;margin:0 auto;padding:60px 24px;">
+      <div style="text-align:center;margin-bottom:40px;">
+        <div style="font-size:64px;margin-bottom:16px;">📖</div>
+        <div style="font-size:32px;font-weight:700;margin-bottom:8px;">欢迎来到生活志</div>
+        <div style="font-size:15px;color:var(--fg3);">选择你生活的各个方面<br/>给每个方面写任务，每天打勾</div>
+      </div>
+      <div style="font-size:14px;color:var(--fg3);margin-bottom:12px;">选择类别</div>
+      <div class="cat-pick" style="margin-bottom:24px;">
+        ${PRESET_CATS.map((c,i)=>`
+          <button onclick="UI.togglePreset(${i})" class="${this.selectedPresets.has(i)?'on':''}">
+            <span>${c.icon}</span><span>${c.name}</span>
+          </button>`).join('')}
+      </div>
+      <div style="font-size:14px;color:var(--fg3);margin-bottom:12px;">或自定义</div>
+      <div style="display:flex;gap:8px;margin-bottom:24px;">
+        <input id="custom-cat" placeholder="如：编程、健身..." style="flex:1;">
+        <button class="btn" onclick="UI.addCustomCat()">添加</button>
+      </div>
+      <div id="custom-list" style="margin-bottom:24px;"></div>
+      <button class="btn" style="width:100%;padding:14px;font-size:16px;" onclick="UI.finishOnboarding()">开始 →</button>
+    </div>`;
+  },
+  togglePreset(i){
+    if(this.selectedPresets.has(i))this.selectedPresets.delete(i);
+    else this.selectedPresets.add(i);
+    this.render();
+  },
+  addCustomCat(){
+    const inp=document.getElementById('custom-cat');
+    const name=inp.value.trim();
+    if(!name)return;
+    const colors=['#34C759','#FF3B30','#FF9500','#007AFF','#5856D6','#AF52DE','#5AC8FA','#FF2D55','#FFCC00'];
+    this.customCats.push({name,icon:'✨',color:colors[(this.selectedPresets.size+this.customCats.length)%colors.length]});
+    inp.value='';
+    this.renderCustomList();
+  },
+  renderCustomList(){
+    const list=document.getElementById('custom-list');
+    if(list)list.innerHTML=this.customCats.map((c,i)=>`
+      <div class="chip" style="margin-right:8px;margin-bottom:8px;display:inline-flex;">
+        ${c.icon} ${c.name}
+        <span onclick="UI.customCats.splice(${i},1);UI.renderCustomList();" style="cursor:pointer;margin-left:6px;">×</span>
+      </div>`).join('');
+  },
+  finishOnboarding(){
+    const cats=[];
+    this.selectedPresets.forEach(i=>cats.push(PRESET_CATS[i]));
+    this.customCats.forEach(c=>cats.push(c));
+    if(cats.length===0){this.toast('至少选择一个类别');return;}
+    cats.forEach(c=>DB.addCat(c));
+    DB.state.onboarded=true;DB.save();
+    this.selectedPresets.clear();this.customCats=[];
+    this.render();
+  },
+
+  // ── 今日页 ──
+  todayHTML(){
+    const today=DB.today();
+    const mood=DB.state.moods[today];
+    const groups=DB.tasksByCat(today);
+    const allTasks=DB.tasksForDate(today);
+    const doneCount=allTasks.filter(t=>DB.isDone(today,t.id)).length;
+
+    return `
+      <!-- 心情 -->
+      <div class="card">
+        <div style="font-size:14px;color:var(--fg3);margin-bottom:10px;">今天心情如何？</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;">
+          ${MOODS.map(m=>`<button class="mood-btn ${mood?.emoji===m?'active':''}" onclick="DB.setMood('${today}','${m}');UI.render();">${m}</button>`).join('')}
+        </div>
+        ${mood?`<input placeholder="备注（可选）" value="${this.esc(mood.note||'')}" onchange="DB.setMood('${today}','${mood.emoji}',this.value);" style="margin-top:10px;font-size:13px;">`:''}
+      </div>
+
+      <!-- 写日记入口 -->
+      <div class="card" onclick="UI.tab='diary';UI.diaryViewDate='${today}';UI.render();"
+        style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:18px;">✍️</span>
+          <span style="font-size:15px;font-weight:500;">写日记</span>
+        </div>
+        <span style="color:var(--fg3);font-size:18px;">›</span>
+      </div>
+
+      <!-- 进度 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px;">
+        <div style="font-size:18px;font-weight:600;">今日任务</div>
+        <div style="font-size:13px;color:var(--fg3);">${doneCount}/${allTasks.length}</div>
+      </div>
+
+      ${DB.state.categories.length===0?`<div class="card" style="text-align:center;color:var(--fg3);">还没有类别，去设置页添加</div>`:''}
+
+      <!-- 按类别分组 -->
+      ${DB.state.categories.map(c=>{
+        const tasks=groups[c.id]||[];
+        return `
+          <div class="cat-group">
+            <div class="cat-header">
+              <div class="dot" style="background:${c.color};"></div>
+              <span style="font-size:18px;">${c.icon}</span>
+              <span class="name">${this.esc(c.name)}</span>
+              <span style="font-size:12px;color:var(--fg3);">${tasks.filter(t=>DB.isDone(today,t.id)).length}/${tasks.length}</span>
+              <button class="add-btn" onclick="UI.addTaskDialog('${c.id}','${today}')">+ 任务</button>
+            </div>
+            ${tasks.length===0?`<div style="text-align:center;color:var(--fg3);font-size:13px;padding:12px;">点击 + 任务添加</div>`:''}
+            ${tasks.map(t=>this.taskRow(t,today)).join('')}
+          </div>
+        `;
+      }).join('')}
+
+      <button class="btn" style="width:100%;margin-top:24px;padding:14px;" onclick="UI.tab='plan';UI.render();">
+        📝 写明日计划 →
+      </button>
+    `;
+  },
+
+  taskRow(t,date){
+    const done=DB.isDone(date,t.id);
+    const isToday=date===DB.today();
+    return `
+      <div class="task-row ${done?'done':''}" onclick="${isToday?`UI.toggleTask('${t.id}')`:''}">
+        <div class="check">${done?'✓':''}</div>
+        <div class="body">
+          <div class="title">${this.esc(t.title)}</div>
+          <div class="meta">
+            ${t._fixed?'<span class="tag-fixed">固定</span>':''}
+            ${t.time?`<span>🕐 ${t.time}</span>`:''}
+          </div>
+        </div>
+        ${isToday?`<button class="del" onclick="event.stopPropagation();UI.deleteTask('${t.id}',${t._fixed});">×</button>`:''}
+      </div>
+    `;
+  },
+
+  toggleTask(id){
+    DB.toggle(DB.today(),id);
+    this.render();
+  },
+
+  deleteTask(id,isFixed){
+    if(isFixed){
+      if(confirm('这是固定任务，删除后每天都会消失，确认？')){
+        DB.delFixedTask(id);this.render();
+      }
+    }else{
+      DB.delDailyTask(id);this.render();
+    }
+  },
+
+  // ── 计划页（明日/本周/本月/学期/今年）──
+  planHTML(){
+    const periods=[
+      {id:'tomorrow',label:'明日'},
+      {id:'week',label:'本周'},
+      {id:'month',label:'本月'},
+      {id:'semester',label:'学期'},
+      {id:'year',label:'今年'},
+    ];
+    const seg=`
+      <div style="display:flex;background:var(--bg3);border-radius:12px;padding:4px;gap:2px;margin-bottom:16px;">
+        ${periods.map(p=>`
+          <button onclick="UI.planPeriod='${p.id}';UI.planOffset=0;UI.render();"
+            style="flex:1;padding:8px 0;border-radius:8px;border:none;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;
+              background:${this.planPeriod===p.id?'var(--bg2)':'transparent'};
+              color:${this.planPeriod===p.id?'var(--fg)':'var(--fg3)'};">
+            ${p.label}
+          </button>`).join('')}
+      </div>
+    `;
+
+    if(this.planPeriod==='tomorrow'){
+      return seg+this.tomorrowPlanHTML();
+    }
+    return seg+this.periodPlanHTML(this.planPeriod);
+  },
+
+  tomorrowPlanHTML(){
+    const tomorrow=DB.tomorrow();
+    const d=new Date(Date.now()+86400000);
+    const dateStr=`${d.getMonth()+1}月${d.getDate()}日 周${'日一二三四五六'[d.getDay()]}`;
+    const groups=DB.tasksByCat(tomorrow);
+
+    return `
+      <div style="background:rgba(88,86,214,0.15);border-radius:16px;padding:16px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+        <div style="font-size:32px;">🌙</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:16px;">明日计划</div>
+          <div style="font-size:13px;color:var(--fg3);">${dateStr}</div>
+        </div>
+      </div>
+
+      <div style="font-size:13px;color:var(--fg3);margin-bottom:16px;">
+        💡 明天的固定任务已自动填好，你只需添加额外的任务
+      </div>
+
+      ${DB.state.categories.map(c=>{
+        const tasks=groups[c.id]||[];
+        return `
+          <div class="cat-group">
+            <div class="cat-header">
+              <div class="dot" style="background:${c.color};"></div>
+              <span style="font-size:18px;">${c.icon}</span>
+              <span class="name">${this.esc(c.name)}</span>
+              <span style="font-size:12px;color:var(--fg3);">${tasks.length} 项</span>
+            </div>
+
+            ${tasks.map(t=>this.planTaskRow(t,tomorrow)).join('')}
+
+            <!-- 快速添加 -->
+            <div class="quick-add" style="align-items:center;gap:6px;">
+              <input id="qa-${c.id}" placeholder="+ 添加任务" onkeypress="if(event.key==='Enter')UI.quickAdd('${c.id}','${tomorrow}')" style="flex:1;min-width:0;">
+              <label style="display:flex;align-items:center;gap:3px;font-size:12px;color:var(--fg3);white-space:nowrap;cursor:pointer;padding:0 4px;flex-shrink:0;">
+                <input type="checkbox" id="qaf-${c.id}" style="width:14px;height:14px;margin:0;"> 固定
+              </label>
+              <button onclick="UI.quickAdd('${c.id}','${tomorrow}')">添加</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+
+      <button class="btn sec" style="width:100%;margin-top:12px;" onclick="UI.tab='today';UI.render();">← 返回今日</button>
+    `;
+  },
+
+  // 长期任务视图（周/月/学期/年）
+  periodPlanHTML(period){
+    // 计算当前显示的 periodKey（含 offset）
+    const baseDate=new Date();
+    if(period==='week')baseDate.setDate(baseDate.getDate()+this.planOffset*7);
+    else if(period==='month')baseDate.setMonth(baseDate.getMonth()+this.planOffset);
+    else if(period==='year')baseDate.setFullYear(baseDate.getFullYear()+this.planOffset);
+    else if(period==='semester')baseDate.setMonth(baseDate.getMonth()+this.planOffset*6);
+
+    const pKey=DB.periodKey(period,baseDate);
+    const label=this.periodLabel(period,baseDate);
+    const periodName={week:'周',month:'月',semester:'学期',year:'年'}[period];
+
+    const tasks=DB.periodTasksFor(period,pKey);
+    const groups={};
+    DB.state.categories.forEach(c=>groups[c.id]=[]);
+    tasks.forEach(t=>{if(groups[t.catId])groups[t.catId].push(t);});
+
+    const allTasks=tasks;
+    const doneCount=allTasks.filter(t=>DB.isPeriodDone(pKey,t.id)).length;
+
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;background:var(--bg2);border-radius:12px;padding:12px 16px;">
+        <button onclick="UI.planOffset--;UI.render();" style="background:var(--bg3);border:none;color:var(--fg);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;">‹</button>
+        <div style="text-align:center;">
+          <div style="font-size:16px;font-weight:600;">${label}</div>
+          <div style="font-size:12px;color:var(--fg3);margin-top:2px;">${doneCount}/${allTasks.length} 已完成</div>
+        </div>
+        <button onclick="UI.planOffset++;UI.render();" style="background:var(--bg3);border:none;color:var(--fg);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;">›</button>
+      </div>
+
+      ${DB.state.categories.map(c=>{
+        const ctasks=groups[c.id]||[];
+        return `
+          <div class="cat-group">
+            <div class="cat-header">
+              <div class="dot" style="background:${c.color};"></div>
+              <span style="font-size:18px;">${c.icon}</span>
+              <span class="name">${this.esc(c.name)}</span>
+              <span style="font-size:12px;color:var(--fg3);">${ctasks.filter(t=>DB.isPeriodDone(pKey,t.id)).length}/${ctasks.length}</span>
+            </div>
+
+            ${ctasks.map(t=>this.periodTaskRow(t,pKey)).join('')}
+
+            <!-- 快速添加 -->
+            <div class="quick-add" style="align-items:center;gap:6px;">
+              <input id="pq-${period}-${c.id}" placeholder="+ 添加任务" style="flex:1;min-width:0;"
+                onkeypress="if(event.key==='Enter')UI.quickAddPeriod('${period}','${pKey}','${c.id}')">
+              <label style="display:flex;align-items:center;gap:3px;font-size:12px;color:var(--fg3);white-space:nowrap;cursor:pointer;padding:0 4px;flex-shrink:0;">
+                <input type="checkbox" id="pqf-${period}-${c.id}" style="width:14px;height:14px;margin:0;"> 固定每${periodName}
+              </label>
+              <button onclick="UI.quickAddPeriod('${period}','${pKey}','${c.id}')">添加</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  },
+
+  periodLabel(period,date){
+    const d=new Date(date);
+    if(period==='week'){
+      const day=d.getDay()||7;
+      const mon=new Date(d);mon.setDate(d.getDate()-day+1);
+      const sun=new Date(mon);sun.setDate(mon.getDate()+6);
+      return `${mon.getMonth()+1}/${mon.getDate()} - ${sun.getMonth()+1}/${sun.getDate()} 周`;
+    }
+    if(period==='month')return `${d.getFullYear()}年${d.getMonth()+1}月`;
+    if(period==='semester'){
+      const m=d.getMonth()+1;
+      const season=(m>=2&&m<=7)?'春季学期':'秋季学期';
+      const year=(m===1)?d.getFullYear()-1:d.getFullYear();
+      return `${year}年 ${season}`;
+    }
+    if(period==='year')return `${d.getFullYear()}年`;
+    return '';
+  },
+
+  periodTaskRow(t,pKey){
+    const done=DB.isPeriodDone(pKey,t.id);
+    return `
+      <div class="task-row ${done?'done':''}" onclick="DB.togglePeriod('${pKey}','${t.id}');UI.render();">
+        <div class="check">${done?'✓':''}</div>
+        <div class="body">
+          <div class="title">${this.esc(t.title)}</div>
+          <div class="meta">
+            ${t.fixed?'<span class="tag-fixed">固定</span>':''}
+          </div>
+        </div>
+        <button class="del" onclick="event.stopPropagation();if(confirm('删除？')){DB.delPeriodTask('${t.id}');UI.render();}">×</button>
+      </div>
+    `;
+  },
+
+  quickAddPeriod(period,pKey,catId){
+    const inp=document.getElementById(`pq-${period}-${catId}`);
+    const title=inp.value.trim();
+    if(!title)return;
+    const fixed=document.getElementById(`pqf-${period}-${catId}`)?.checked||false;
+    DB.addPeriodTask({catId,period,periodKey:pKey,title,fixed});
+    this.render();
+    if(fixed)this.toast('✅ 已添加为固定任务');
+  },
+
+  planTaskRow(t,date){
+    return `
+      <div class="task-row" style="cursor:default;">
+        <div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--fg3);">○</div>
+        <div class="body">
+          <div class="title">${this.esc(t.title)}</div>
+          <div class="meta">
+            ${t._fixed?'<span class="tag-fixed">固定</span>':''}
+            ${t.time?`<span>🕐 ${t.time}</span>`:''}
+          </div>
+        </div>
+        ${!t._fixed?`<button class="del" onclick="DB.delDailyTask('${t.id}');UI.render();">×</button>`:''}
+      </div>
+    `;
+  },
+
+  quickAdd(catId,date){
+    const inp=document.getElementById('qa-'+catId);
+    const title=inp.value.trim();
+    if(!title)return;
+    const isFixed=document.getElementById('qaf-'+catId)?.checked||false;
+    if(isFixed){
+      DB.addFixedTask({catId,title});
+      this.toast('✅ 固定任务已添加（每天自动出现）');
+    }else{
+      DB.addDailyTask({catId,date,title});
+    }
+    this.render();
+  },
+
+  // ── 添加任务对话框 ──
+  addTaskDialog(catId,date){
+    date=date||DB.today();
+    this.modal(`
+      <div style="font-size:18px;font-weight:600;margin-bottom:16px;">添加任务</div>
+      <input id="nt-title" placeholder="任务内容，如：1:00睡觉 / 背20个西语单词" style="margin-bottom:12px;" autofocus>
+      <input id="nt-time" type="time" style="margin-bottom:12px;" title="可选：设定时间">
+      <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--bg3);border-radius:10px;margin-bottom:16px;cursor:pointer;">
+        <input type="checkbox" id="nt-fixed" style="width:auto;">
+        <span>固定任务（每天都出现）</span>
+      </label>
+      <div style="display:flex;gap:8px;">
+        <button class="btn sec" style="flex:1;" onclick="UI.closeModal()">取消</button>
+        <button class="btn" style="flex:1;" onclick="UI.confirmAddTask('${catId}','${date}')">添加</button>
+      </div>
+    `);
+  },
+  confirmAddTask(catId,date){
+    const title=document.getElementById('nt-title').value.trim();
+    const time=document.getElementById('nt-time').value;
+    const isFixed=document.getElementById('nt-fixed').checked;
+    if(!title){this.toast('请输入任务内容');return;}
+    if(isFixed)DB.addFixedTask({catId,title,time});
+    else DB.addDailyTask({catId,date,title,time});
+    this.closeModal();this.render();
+    this.toast(isFixed?'✅ 固定任务已添加':'✅ 任务已添加');
+  },
+
+  // ═══════════════════════════════════════════════════════════════
+  // 日历页（月视图 / 周视图）
+  // ═══════════════════════════════════════════════════════════════
+  calendarHTML(){
+    const seg=`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;">
+        <div style="display:flex;background:var(--bg3);border-radius:10px;padding:3px;gap:2px;flex:1;">
+          <button onclick="UI.calView='month';UI.render();"
+            style="flex:1;padding:6px 0;border-radius:8px;border:none;font-size:13px;cursor:pointer;
+              background:${this.calView==='month'?'var(--bg2)':'transparent'};
+              color:${this.calView==='month'?'var(--fg)':'var(--fg3)'};">月</button>
+          <button onclick="UI.calView='week';UI.render();"
+            style="flex:1;padding:6px 0;border-radius:8px;border:none;font-size:13px;cursor:pointer;
+              background:${this.calView==='week'?'var(--bg2)':'transparent'};
+              color:${this.calView==='week'?'var(--fg)':'var(--fg3)'};">周</button>
+        </div>
+        <button onclick="UI.calMonthDate=new Date();UI.calWeekDate=new Date();UI.render();"
+          class="btn sm sec" style="white-space:nowrap;">今天</button>
+      </div>
+    `;
+    if(this.calView==='month')return seg+this.monthViewHTML();
+    return seg+this.weekViewHTML();
+  },
+
+  // ── 月视图 ──
+  monthViewHTML(){
+    const year=this.calMonthDate.getFullYear();
+    const month=this.calMonthDate.getMonth();
+    const firstDay=new Date(year,month,1);
+    const lastDay=new Date(year,month+1,0);
+    const todayStr=DB.today();
+
+    // 计算网格开始日期（前面的周日）
+    const startOffset=firstDay.getDay();
+    const gridStart=new Date(firstDay);
+    gridStart.setDate(gridStart.getDate()-startOffset);
+
+    // 总共42格（6行）
+    const cells=[];
+    for(let i=0;i<42;i++){
+      const d=new Date(gridStart);
+      d.setDate(gridStart.getDate()+i);
+      cells.push(d);
+    }
+
+    const weekHeaders=['日','一','二','三','四','五','六'];
+
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <button onclick="UI.calMonthDate.setMonth(UI.calMonthDate.getMonth()-1);UI.calMonthDate=new Date(UI.calMonthDate);UI.render();"
+          style="background:var(--bg3);border:none;color:var(--fg);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px;">‹</button>
+        <div style="text-align:center;">
+          <div style="font-size:20px;font-weight:700;">${year}年 ${month+1}月</div>
+          <div style="font-size:11px;color:var(--fg3);">点日期查看/添加事件</div>
+        </div>
+        <button onclick="UI.calMonthDate.setMonth(UI.calMonthDate.getMonth()+1);UI.calMonthDate=new Date(UI.calMonthDate);UI.render();"
+          style="background:var(--bg3);border:none;color:var(--fg);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px;">›</button>
+      </div>
+
+      <!-- 星期表头 -->
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;">
+        ${weekHeaders.map((d,i)=>`<div style="text-align:center;font-size:12px;color:${i===0||i===6?'var(--fg3)':'var(--fg2)'};padding:6px 0;font-weight:500;">${d}</div>`).join('')}
+      </div>
+
+      <!-- 日期网格 -->
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">
+        ${cells.map(d=>this.calDayCell(d,month,todayStr)).join('')}
+      </div>
+
+      <!-- 图例 -->
+      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:11px;color:var(--fg3);">
+        <span><span style="color:var(--red);font-weight:600;">红色</span> 法定节假日（休）</span>
+        <span><span style="color:var(--orange);font-weight:600;">班</span> 调休上班</span>
+        <span><span style="display:inline-block;width:14px;height:14px;background:var(--blue);border-radius:50%;margin-right:4px;vertical-align:middle;"></span>今天</span>
+      </div>
+    `;
+  },
+
+  calDayCell(d,currentMonth,todayStr){
+    const dateStr=d.toISOString().slice(0,10);
+    const isCurrentMonth=d.getMonth()===currentMonth;
+    const isToday=dateStr===todayStr;
+    const type=dayType(dateStr);
+    const dayOfWeek=d.getDay();
+    const isWeekendCol=(dayOfWeek===0||dayOfWeek===6);
+
+    // 数字颜色：周末列灰色，工作日默认色；调休上班的周末恢复默认色
+    let numColor='var(--fg)';
+    if(!isCurrentMonth)numColor='var(--sep)';
+    else if(type==='adjusted')numColor='var(--fg)';  // 调休上班 → 默认色
+    else if(isWeekendCol)numColor='var(--fg3)';      // 周末列 → 灰
+
+    // 今天：蓝底白字圆圈
+    let numStyle=`font-size:15px;font-weight:500;color:${numColor};line-height:1;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;`;
+    if(isToday)numStyle+='background:var(--blue);color:#fff;font-weight:700;';
+
+    return `
+      <div onclick="UI.dayDetail('${dateStr}')"
+        style="aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+          border-radius:10px;cursor:pointer;padding:4px 2px;">
+        <div style="${numStyle}">${d.getDate()}</div>
+        ${isCurrentMonth&&type==='holiday'?`<div style="font-size:9px;color:var(--red);margin-top:1px;line-height:1;">休</div>`:''}
+        ${isCurrentMonth&&type==='adjusted'?`<div style="font-size:9px;color:var(--orange);margin-top:1px;line-height:1;">班</div>`:''}
+        ${isCurrentMonth&&type!=='holiday'&&type!=='adjusted'?`<div style="font-size:9px;height:10px;margin-top:1px;"></div>`:''}
+      </div>
+    `;
+  },
+
+  // ── 周视图（7列网格）──
+  weekViewHTML(){
+    // 以 calWeekDate 为基准，找到本周日
+    const d=new Date(this.calWeekDate);
+    const sunday=new Date(d);
+    sunday.setDate(d.getDate()-d.getDay());
+
+    const days=[];
+    for(let i=0;i<7;i++){
+      const dd=new Date(sunday);
+      dd.setDate(sunday.getDate()+i);
+      days.push(dd);
+    }
+
+    const todayStr=DB.today();
+    const weekDayNames=['周日','周一','周二','周三','周四','周五','周六'];
+
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <button onclick="UI.calWeekDate.setDate(UI.calWeekDate.getDate()-7);UI.calWeekDate=new Date(UI.calWeekDate);UI.render();"
+          style="background:var(--bg3);border:none;color:var(--fg);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px;">‹</button>
+        <div style="text-align:center;">
+          <div style="font-size:16px;font-weight:600;">
+            ${sunday.getMonth()+1}/${sunday.getDate()} - ${days[6].getMonth()+1}/${days[6].getDate()}
+          </div>
+          <div style="font-size:11px;color:var(--fg3);">${sunday.getFullYear()}年 第${DB.weekKey(sunday).split('-W')[1]}周</div>
+        </div>
+        <button onclick="UI.calWeekDate.setDate(UI.calWeekDate.getDate()+7);UI.calWeekDate=new Date(UI.calWeekDate);UI.render();"
+          style="background:var(--bg3);border:none;color:var(--fg);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px;">›</button>
+      </div>
+
+      <!-- 7列网格（占满剩余屏幕高度）-->
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;height:calc(100vh - 320px);min-height:380px;">
+        ${days.map((d,i)=>{
+          const dateStr=d.toISOString().slice(0,10);
+          const isToday=dateStr===todayStr;
+          const type=dayType(dateStr);
+          const dayTasks=DB.tasksForDate(dateStr);
+          const events=DB.eventsForDate(dateStr);
+          const isWeekendCol=(i===0||i===6);
+
+          // 表头颜色（与月视图一致：周末灰、工作日默认、调休恢复默认）
+          let headBg='transparent';
+          let numColor='var(--fg)';
+          if(type==='adjusted')numColor='var(--fg)';
+          else if(isWeekendCol)numColor='var(--fg3)';
+          if(isToday){headBg='var(--blue)';numColor='#fff';}
+
+          return `
+            <div onclick="UI.dayDetail('${dateStr}')"
+              style="background:var(--bg2);border-radius:8px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;overflow:hidden;">
+              <!-- 表头（固定高度）-->
+              <div style="text-align:center;padding-bottom:6px;border-bottom:1px solid var(--sep);margin-bottom:6px;flex-shrink:0;">
+                <div style="font-size:10px;color:var(--fg3);line-height:1.2;">${weekDayNames[i]}</div>
+                <div style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:${headBg};color:${numColor};font-size:13px;font-weight:${isToday?'700':'500'};margin-top:2px;">
+                  ${d.getDate()}
+                </div>
+                ${type==='holiday'?`<div style="font-size:9px;color:var(--red);margin-top:1px;">休</div>`:''}
+                ${type==='adjusted'?`<div style="font-size:9px;color:var(--orange);margin-top:1px;">班</div>`:''}
+              </div>
+
+              <!-- 事件 + 任务 平分剩余高度 -->
+              ${(()=>{
+                const items=[
+                  ...events.map(e=>({type:'event',data:e})),
+                  ...dayTasks.map(t=>({type:'task',data:t})),
+                ];
+                if(items.length===0)return '';
+                return items.map(item=>{
+                  if(item.type==='event'){
+                    return `
+                      <div style="flex:1;min-height:24px;display:flex;align-items:center;justify-content:center;text-align:center;
+                        font-size:10px;line-height:1.3;padding:4px 4px;background:rgba(175,82,222,0.2);color:var(--purple);
+                        border-radius:4px;margin-bottom:3px;word-break:break-all;overflow:hidden;">
+                        📌${this.esc(item.data.title)}
+                      </div>
+                    `;
+                  }else{
+                    const t=item.data;
+                    const cat=DB.state.categories.find(c=>c.id===t.catId);
+                    const done=DB.isDone(dateStr,t.id);
+                    return `
+                      <div style="flex:1;min-height:24px;display:flex;align-items:center;justify-content:center;text-align:center;
+                        font-size:10px;line-height:1.3;padding:4px 4px;
+                        background:${done?'rgba(52,199,89,0.15)':'var(--bg3)'};
+                        color:${done?'var(--green)':'var(--fg)'};
+                        border-radius:4px;margin-bottom:3px;word-break:break-all;overflow:hidden;
+                        ${done?'text-decoration:line-through;opacity:0.7;':''}">
+                        ${cat?cat.icon:''}${this.esc(t.title)}
+                      </div>
+                    `;
+                  }
+                }).join('');
+              })()}
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div style="font-size:11px;color:var(--fg3);margin-top:12px;text-align:center;">
+        点列查看/添加当日详情
+      </div>
+    `;
+  },
+
+  // ── 某日详情弹窗 ──
+  dayDetail(dateStr){
+    const d=new Date(dateStr+'T12:00:00');
+    const type=dayType(dateStr);
+    const dayTasks=DB.tasksForDate(dateStr);
+    const events=DB.eventsForDate(dateStr);
+    const mood=DB.state.moods[dateStr];
+    const isToday=dateStr===DB.today();
+    const weekDay='日一二三四五六'[d.getDay()];
+
+    this.modal(`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+        <div style="font-size:24px;font-weight:700;">${d.getMonth()+1}月${d.getDate()}日</div>
+        <div style="font-size:14px;color:var(--fg3);">周${weekDay}</div>
+        ${type==='holiday'?`<span class="chip" style="background:var(--red);color:#fff;">${HOLIDAYS[dateStr]}</span>`:''}
+        ${type==='adjusted'?`<span class="chip" style="background:var(--orange);color:#fff;">调休上班</span>`:''}
+        ${isToday?`<span class="chip" style="background:var(--blue);color:#fff;">今天</span>`:''}
+        ${mood?`<span style="font-size:20px;margin-left:auto;">${mood.emoji}</span>`:''}
+      </div>
+
+      <!-- 事件 -->
+      <div style="margin-bottom:20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div style="font-size:14px;font-weight:600;color:var(--purple);">📌 事件安排</div>
+          <button class="btn sm" onclick="UI.addEventDialog('${dateStr}')">+ 添加事件</button>
+        </div>
+        ${events.length===0?`<div style="font-size:13px;color:var(--fg3);padding:12px;text-align:center;background:var(--bg3);border-radius:8px;">暂无事件，点上方按钮添加</div>`:''}
+        ${events.map(e=>`
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--sep);">
+            <span style="color:var(--purple);">📌</span>
+            <span style="flex:1;font-size:14px;">${this.esc(e.title)}</span>
+            ${e.time?`<span style="font-size:12px;color:var(--fg3);">${e.time}</span>`:''}
+            <button onclick="if(confirm('删除事件？')){DB.delEvent('${e.id}');UI.dayDetail('${dateStr}');}"
+              style="background:none;border:none;color:var(--fg3);cursor:pointer;font-size:16px;">×</button>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- 任务 -->
+      <div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:8px;">✓ 当日任务 (${dayTasks.filter(t=>DB.isDone(dateStr,t.id)).length}/${dayTasks.length})</div>
+        ${dayTasks.length===0?`<div style="font-size:13px;color:var(--fg3);padding:12px;text-align:center;background:var(--bg3);border-radius:8px;">当日无任务</div>`:''}
+        ${dayTasks.map(t=>{
+          const cat=DB.state.categories.find(c=>c.id===t.catId);
+          const done=DB.isDone(dateStr,t.id);
+          return `
+            <div style="display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 0;${done?'opacity:0.5;':''}">
+              <span style="color:${done?'var(--green)':'var(--fg3)'};font-size:16px;">${done?'✓':'○'}</span>
+              ${cat?`<span>${cat.icon}</span>`:''}
+              <span style="flex:1;${done?'text-decoration:line-through;':''}">${this.esc(t.title)}</span>
+              ${t._fixed?`<span class="tag-fixed" style="font-size:9px;">固定</span>`:''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <button class="btn sec" style="width:100%;margin-top:20px;" onclick="UI.closeModal()">关闭</button>
+    `);
+  },
+
+  addEventDialog(dateStr){
+    this.modal(`
+      <div style="font-size:18px;font-weight:600;margin-bottom:16px;">添加事件</div>
+      <div style="font-size:13px;color:var(--fg3);margin-bottom:12px;">日期：${dateStr}</div>
+      <input id="ev-title" placeholder="事件内容，如：答辩 / 体检 / 朋友聚餐" style="margin-bottom:12px;" autofocus>
+      <input id="ev-time" type="time" style="margin-bottom:12px;">
+      <select id="ev-cat" style="margin-bottom:16px;">
+        <option value="">选择类别（可选）</option>
+        ${DB.state.categories.map(c=>`<option value="${c.id}">${c.icon} ${this.esc(c.name)}</option>`).join('')}
+      </select>
+      <div style="display:flex;gap:8px;">
+        <button class="btn sec" style="flex:1;" onclick="UI.dayDetail('${dateStr}')">返回</button>
+        <button class="btn" style="flex:1;" onclick="UI.confirmAddEvent('${dateStr}')">保存</button>
+      </div>
+    `);
+  },
+  confirmAddEvent(dateStr){
+    const title=document.getElementById('ev-title').value.trim();
+    const time=document.getElementById('ev-time').value;
+    const catId=document.getElementById('ev-cat').value;
+    if(!title){this.toast('请输入事件内容');return;}
+    DB.addEvent({date:dateStr,title,time,catId:catId||null});
+    this.toast('✅ 事件已添加');
+    this.dayDetail(dateStr);
+    // 同时刷新底层（关闭modal后日历会更新）
+    setTimeout(()=>{if(!document.getElementById('modal').innerHTML)UI.render();},100);
+  },
+
+  // ═══════════════════════════════════════════════════════════════
+  // 日记页（编辑器 + 历史）
+  // ═══════════════════════════════════════════════════════════════
+  diaryHTML(){
+    const viewDate=this.diaryViewDate||DB.today();
+    const d=new Date(viewDate+'T12:00:00');
+    const isToday=viewDate===DB.today();
+    const dateStr=`${d.getMonth()+1}月${d.getDate()}日 周${'日一二三四五六'[d.getDay()]}`;
+    const diary=DB.getDiary(viewDate);
+    const mood=DB.state.moods[viewDate];
+    const dayTasks=DB.tasksForDate(viewDate);
+    const doneTasks=dayTasks.filter(t=>DB.isDone(viewDate,t.id));
+
+    // 写作提示
+    const prompts=[
+      '今天最开心的事是…',
+      '今天遇到的挑战是…',
+      '我学到了…',
+      '感谢…',
+      '明天我想…',
+      '如果今天重来，我会…',
+      '现在的我在想…',
+      '今天让我印象深刻的一句话…',
+    ];
+    // 情绪标签
+    const emotionTags=['充实','疲惫','焦虑','感激','兴奋','孤独','平静','迷茫','开心','沮丧','期待','释然','内疚','骄傲','温暖','无奈'];
+    // 天气
+    const weathers=['☀️ 晴','⛅ 多云','☁️ 阴','🌧️ 雨','❄️ 雪','💨 风','⛈️ 雷雨'];
+
+    // 历史日记列表（有内容的）
+    const historyDates=Object.keys(DB.state.diaries)
+      .filter(dt=>DB.state.diaries[dt].content && DB.state.diaries[dt].content.trim())
+      .sort().reverse();
+
+    return `
+      <!-- 日期切换 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <button onclick="UI.shiftDiaryDate(-1)" style="background:var(--bg3);border:none;color:var(--fg);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;">‹</button>
+        <div style="text-align:center;">
+          <div style="font-size:18px;font-weight:600;">${dateStr}</div>
+          ${isToday?`<div style="font-size:11px;color:var(--blue);margin-top:2px;">今天</div>`:''}
+        </div>
+        <button onclick="UI.shiftDiaryDate(1)" style="background:var(--bg3);border:none;color:var(--fg);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;" ${isToday?'disabled style="opacity:0.3;"':''}>›</button>
+      </div>
+
+      <!-- 编辑器 -->
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <span style="font-size:20px;">✍️</span>
+          <span style="font-weight:600;">写日记</span>
+          ${mood?`<span style="font-size:20px;margin-left:auto;">${mood.emoji}</span>`:''}
+        </div>
+
+        <textarea id="diary-content" placeholder="写点什么…&#10;&#10;记录今天的想法、感受、经历…"
+          style="min-height:160px;font-size:15px;line-height:1.7;"
+          onchange="DB.setDiary('${viewDate}',{content:this.value});"
+          >${this.esc(diary.content||'')}</textarea>
+        <div style="font-size:11px;color:var(--fg3);margin-top:6px;text-align:right;">自动保存</div>
+      </div>
+
+      <!-- 写作提示 -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;color:var(--fg3);margin-bottom:10px;">💡 写作提示（点击插入）</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${prompts.map(p=>`
+            <button onclick="UI.insertPrompt('${p}')"
+              style="padding:6px 12px;background:var(--bg3);color:var(--fg2);border:none;border-radius:8px;font-size:12px;cursor:pointer;">
+              ${p}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- 情绪标签 -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;color:var(--fg3);margin-bottom:10px;">🏷️ 情绪标签</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${emotionTags.map(tag=>{
+            const on=(diary.tags||[]).includes(tag);
+            return `<button onclick="UI.toggleDiaryTag('${viewDate}','${tag}')"
+              style="padding:6px 12px;border-radius:14px;font-size:13px;cursor:pointer;border:1.5px solid ${on?'var(--blue)':'var(--sep)'};
+                background:${on?'rgba(0,122,255,0.15)':'transparent'};color:${on?'var(--blue)':'var(--fg2)'};">
+              ${tag}
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- 天气 -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;color:var(--fg3);margin-bottom:10px;">🌤️ 天气</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${weathers.map(w=>{
+            const on=diary.weather===w;
+            return `<button onclick="DB.setDiary('${viewDate}',{weather:'${on?'':w}'});UI.render();"
+              style="padding:6px 12px;border-radius:14px;font-size:13px;cursor:pointer;border:1.5px solid ${on?'var(--blue)':'var(--sep)'};
+                background:${on?'rgba(0,122,255,0.15)':'transparent'};color:${on?'var(--blue)':'var(--fg2)'};">
+              ${w}
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- 今日数据回顾 -->
+      <div class="card" style="background:rgba(0,122,255,0.05);">
+        <div style="font-size:13px;font-weight:600;color:var(--fg3);margin-bottom:10px;">📊 当日数据回顾</div>
+        <div style="font-size:13px;color:var(--fg2);line-height:1.8;">
+          <div>✓ 完成任务 <strong style="color:var(--green);">${doneTasks.length}</strong> / ${dayTasks.length}</div>
+          ${mood?`<div>😊 心情 ${mood.emoji}${mood.note?` · ${this.esc(mood.note)}`:''}</div>`:''}
+        </div>
+        ${doneTasks.length>0?`
+          <details style="margin-top:10px;">
+            <summary style="font-size:12px;color:var(--blue);cursor:pointer;">展开已完成任务</summary>
+            <div style="margin-top:8px;font-size:12px;color:var(--fg2);">
+              ${doneTasks.map(t=>{
+                const cat=DB.state.categories.find(c=>c.id===t.catId);
+                return `<div style="padding:3px 0;">${cat?cat.icon:''} ${this.esc(t.title)}</div>`;
+              }).join('')}
+            </div>
+          </details>
+        `:''}
+        <button class="btn sm sec" style="margin-top:10px;width:100%;" onclick="UI.insertSummary('${viewDate}')">
+          📝 把今日总结插入日记
+        </button>
+      </div>
+
+      <!-- 历史日记 -->
+      ${historyDates.length>0?`
+        <div style="font-size:18px;font-weight:600;margin:24px 0 12px;">📖 历史日记</div>
+        ${historyDates.map(dt=>{
+          const dd=new Date(dt+'T12:00:00');
+          const ddt=DB.state.diaries[dt];
+          const mm=DB.state.moods[dt];
+          const preview=(ddt.content||'').slice(0,80);
+          return `
+            <div class="diary-entry" onclick="UI.diaryViewDate='${dt}';UI.render();window.scrollTo(0,0);" style="cursor:pointer;">
+              <div class="diary-date">
+                ${mm?`<span style="font-size:20px;">${mm.emoji}</span>`:''}
+                <span>${dd.getMonth()+1}月${dd.getDate()}日 周${'日一二三四五六'[dd.getDay()]}</span>
+                ${ddt.weather?`<span style="font-size:14px;">${ddt.weather}</span>`:''}
+              </div>
+              ${(ddt.tags||[]).length>0?`
+                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+                  ${ddt.tags.map(t=>`<span class="chip" style="background:rgba(0,122,255,0.15);color:var(--blue);">${t}</span>`).join('')}
+                </div>
+              `:''}
+              <div style="font-size:14px;color:var(--fg2);line-height:1.6;white-space:pre-wrap;">${this.esc(preview)}${ddt.content.length>80?'…':''}</div>
+            </div>
+          `;
+        }).join('')}
+      `:''}
+    `;
+  },
+
+  shiftDiaryDate(offset){
+    const cur=this.diaryViewDate||DB.today();
+    const d=new Date(cur+'T12:00:00');
+    d.setDate(d.getDate()+offset);
+    const next=d.toISOString().slice(0,10);
+    if(next>DB.today())return; // 不能看未来
+    this.diaryViewDate=next;
+    this.render();
+  },
+
+  insertPrompt(text){
+    const ta=document.getElementById('diary-content');
+    if(!ta)return;
+    const cur=ta.value;
+    const insert=(cur&&!cur.endsWith('\n')?'\n\n':'')+text+'\n';
+    ta.value=cur+insert;
+    ta.focus();
+    ta.setSelectionRange(ta.value.length,ta.value.length);
+    // 触发保存
+    const date=this.diaryViewDate||DB.today();
+    DB.setDiary(date,{content:ta.value});
+  },
+
+  insertSummary(date){
+    const dayTasks=DB.tasksForDate(date);
+    const doneTasks=dayTasks.filter(t=>DB.isDone(date,t.id));
+    const mood=DB.state.moods[date];
+    let summary='【今日总结】\n';
+    if(mood)summary+=`心情：${mood.emoji}${mood.note?' '+mood.note:''}\n`;
+    summary+=`完成任务：${doneTasks.length}/${dayTasks.length}\n`;
+    if(doneTasks.length>0){
+      summary+='\n已完成：\n';
+      doneTasks.forEach(t=>{
+        const cat=DB.state.categories.find(c=>c.id===t.catId);
+        summary+=`✓ ${cat?cat.icon+' ':''}${t.title}\n`;
+      });
+    }
+    const ta=document.getElementById('diary-content');
+    if(ta){
+      const cur=ta.value;
+      ta.value=(cur?cur+'\n\n':'')+summary;
+      DB.setDiary(date,{content:ta.value});
+      this.toast('✅ 已插入今日总结');
+      ta.scrollTop=ta.scrollHeight;
+    }
+  },
+
+  toggleDiaryTag(date,tag){
+    const diary=DB.getDiary(date);
+    const tags=diary.tags||[];
+    const newTags=tags.includes(tag)?tags.filter(t=>t!==tag):[...tags,tag];
+    DB.setDiary(date,{tags:newTags});
+    // 重新渲染标签区域（保留文本域内容）
+    const content=document.getElementById('diary-content')?.value;
+    if(content!==undefined)DB.setDiary(date,{content});
+    this.render();
+  },
+
+  // ── 设置 ──
+  settingsHTML(){
+    return `
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px;">🏷️ 生活类别</div>
+        ${DB.state.categories.map(c=>`
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--sep);">
+            <span style="font-size:20px;">${c.icon}</span>
+            <span style="flex:1;">${this.esc(c.name)}</span>
+            <span style="width:10px;height:10px;border-radius:50%;background:${c.color};"></span>
+            <button class="btn sm dan" onclick="UI.delCat('${c.id}')">删除</button>
+          </div>`).join('')}
+        <button class="btn sec" style="width:100%;margin-top:12px;" onclick="UI.addCatDialog()">+ 添加类别</button>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px;">🔄 固定任务（每天自动出现）</div>
+        ${DB.state.fixedTasks.length===0?`<div style="color:var(--fg3);font-size:14px;text-align:center;padding:20px 0;">还没有固定任务<br/>如：每天 1:00 睡觉</div>`:''}
+        ${DB.state.fixedTasks.map(t=>{
+          const cat=DB.state.categories.find(c=>c.id===t.catId);
+          return `
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--sep);">
+              <div style="flex:1;">
+                <div style="font-size:15px;">${this.esc(t.title)}</div>
+                <div style="font-size:12px;color:var(--fg3);margin-top:2px;">
+                  ${cat?cat.icon+' '+cat.name:''}${t.time?' · '+t.time:''}
+                </div>
+              </div>
+              <button class="btn sm dan" onclick="if(confirm('删除？')){DB.delFixedTask('${t.id}');UI.render();}">删除</button>
+            </div>`;
+        }).join('')}
+      </div>
+
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px;">💾 数据</div>
+        <button class="btn sec" style="width:100%;margin-bottom:8px;" onclick="UI.exportData()">📤 导出备份</button>
+        <button class="btn sec" style="width:100%;margin-bottom:8px;" onclick="UI.importData()">📥 从备份恢复</button>
+        <button class="btn dan" style="width:100%;" onclick="UI.resetAll()">🗑 清空所有数据</button>
+      </div>
+
+      <div style="text-align:center;font-size:12px;color:var(--fg3);padding:20px;">
+        生活志 v2 · 数据保存在本地<br/>定期导出备份防止丢失
+      </div>
+    `;
+  },
+
+  delCat(id){
+    if(confirm('删除此类别会同时删除其下所有任务和记录，确认？')){
+      DB.delCat(id);this.render();
+    }
+  },
+
+  addCatDialog(){
+    this.modal(`
+      <div style="font-size:18px;font-weight:600;margin-bottom:16px;">添加类别</div>
+      <input id="nc-name" placeholder="类别名称" style="margin-bottom:12px;">
+      <input id="nc-icon" placeholder="图标 emoji（如 📚）" maxlength="2" style="margin-bottom:16px;">
+      <div style="display:flex;gap:8px;">
+        <button class="btn sec" style="flex:1;" onclick="UI.closeModal()">取消</button>
+        <button class="btn" style="flex:1;" onclick="UI.confirmAddCat()">添加</button>
+      </div>
+    `);
+  },
+  confirmAddCat(){
+    const name=document.getElementById('nc-name').value.trim();
+    const icon=document.getElementById('nc-icon').value.trim()||'✨';
+    if(!name){this.toast('请输入名称');return;}
+    const colors=['#34C759','#FF3B30','#FF9500','#007AFF','#5856D6','#AF52DE','#5AC8FA','#FF2D55','#FFCC00'];
+    const color=colors[DB.state.categories.length%colors.length];
+    DB.addCat({name,icon,color});
+    this.closeModal();this.render();
+  },
+
+  exportData(){
+    const blob=new Blob([DB.exportJSON()],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=`lifelog_${DB.today()}.json`;a.click();
+    URL.revokeObjectURL(url);
+    this.toast('✅ 备份已下载');
+  },
+  importData(){
+    const inp=document.createElement('input');
+    inp.type='file';inp.accept='.json';
+    inp.onchange=e=>{
+      const f=e.target.files[0];
+      const r=new FileReader();
+      r.onload=()=>{
+        try{DB.state=JSON.parse(r.result);DB.save();this.render();this.toast('✅ 恢复成功');}
+        catch(err){alert('备份文件无效');}
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  },
+  resetAll(){
+    if(confirm('⚠️ 确认清空所有数据？')&&confirm('再确认一次？')){
+      localStorage.removeItem(KEY);location.reload();
+    }
+  },
+
+  toggleTheme(){
+    document.documentElement.classList.toggle('light');
+    localStorage.setItem('theme',document.documentElement.classList.contains('light')?'light':'dark');
+  },
+  modal(html){
+    document.getElementById('modal').innerHTML=`
+      <div class="modal-bg" onclick="if(event.target===this)UI.closeModal()">
+        <div class="modal-content">${html}</div></div>`;
+  },
+  closeModal(){document.getElementById('modal').innerHTML='';},
+  toast(msg){
+    const t=document.getElementById('toast');
+    const el=document.createElement('div');
+    el.style.cssText='background:var(--bg2);padding:10px 18px;border-radius:20px;font-size:14px;box-shadow:0 4px 20px rgba(0,0,0,0.3);margin-bottom:8px;';
+    el.textContent=msg;t.appendChild(el);
+    setTimeout(()=>el.remove(),2000);
+  },
+  esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));},
+};
+
+// 启动
+if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light');
+DB.load();
+UI.render();
+</script>
+
+
+</body></html>
